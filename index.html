@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AMIS² – Tarot Questions</title>
+  <style>
+    :root{
+      --bg1:#ffd7ea;
+      --bg2:#d9d2ff;
+      --card:#ffffff;
+      --ink:#1a1a1a;
+      --muted:#6b6b6b;
+      --accent:#7c5cff;
+      --accent2:#ff4fb0;
+      --shadow: 0 14px 28px rgba(0,0,0,.10);
+      --radius: 18px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: -apple-system, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+      color:var(--ink);
+      background: radial-gradient(1200px 600px at 20% 0%, var(--bg1), transparent 55%),
+                  radial-gradient(1200px 700px at 90% 20%, var(--bg2), transparent 55%),
+                  linear-gradient(180deg, #fff 0%, #faf7ff 40%, #fff6fb 100%);
+      min-height:100vh;
+    }
+    header{
+      padding: 18px 16px 12px;
+      position: sticky; top:0;
+      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.75));
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0,0,0,.06);
+      z-index: 10;
+    }
+    .top{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+    }
+    h1{
+      margin:0;
+      font-size: 20px;
+      letter-spacing: .2px;
+    }
+    .sub{
+      margin-top:6px;
+      font-size: 13px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(124,92,255,.10);
+      color: #3a2bc7;
+      font-weight: 700;
+      font-size: 12px;
+      white-space:nowrap;
+    }
+    .row{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top: 10px;
+    }
+    button{
+      border:0;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing:.2px;
+    }
+    .btn-primary{
+      background: linear-gradient(135deg, var(--accent), #5ac8ff);
+      color:white;
+      box-shadow: 0 10px 20px rgba(124,92,255,.20);
+    }
+    .btn-ghost{
+      background: rgba(0,0,0,.06);
+      color: var(--ink);
+    }
+
+    /* Layout */
+    .wrap{
+      padding: 14px 16px 26px;
+    }
+    /* Tarot ratio: width : height = 1 : 1.73  => height = width * 1.73 */
+    .deck{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 700px){
+      .deck{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    /* Flip card */
+    .flip{
+      width:100%;
+      aspect-ratio: 1 / 1.73;
+      perspective: 1100px;
+    }
+    .flip-inner{
+      position:relative;
+      width:100%; height:100%;
+      transform-style: preserve-3d;
+      transition: transform 520ms cubic-bezier(.2,.8,.2,1);
+    }
+    .flip.is-flipped .flip-inner{ transform: rotateY(180deg); }
+
+    .face{
+      position:absolute; inset:0;
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0,0,0,.06);
+      backface-visibility: hidden;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    /* Front (back of tarot) */
+    .front{
+      padding: 14px;
+      background:
+        radial-gradient(120px 120px at 20% 20%, rgba(255,79,176,.30), transparent 60%),
+        radial-gradient(140px 140px at 80% 30%, rgba(124,92,255,.28), transparent 60%),
+        radial-gradient(160px 160px at 50% 85%, rgba(90,200,255,.25), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.75));
+    }
+    .sig{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+    }
+    .logo{
+      font-weight: 950;
+      letter-spacing:.6px;
+    }
+    .spark{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:30px; height:30px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.70);
+      border: 1px solid rgba(0,0,0,.06);
+      box-shadow: 0 8px 16px rgba(0,0,0,.06);
+      font-size: 16px;
+    }
+    .cardno{
+      margin-top: 12px;
+      font-size: 12px;
+      color: rgba(0,0,0,.65);
+      font-weight: 800;
+    }
+    .hint{
+      margin-top: 8px;
+      font-size: 12px;
+      color: rgba(0,0,0,.62);
+      line-height: 1.35;
+    }
+    .ribbon{
+      margin-top:auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding-top: 12px;
+    }
+    .pill{
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-weight: 900;
+      background: rgba(124,92,255,.14);
+      color: #3a2bc7;
+    }
+    .pill.done{
+      background: rgba(90,210,125,.18);
+      color: #146b35;
+    }
+
+    /* Back (revealed question) */
+    .back{
+      transform: rotateY(180deg);
+      padding: 14px 14px 12px;
+      background:
+        radial-gradient(140px 140px at 15% 20%, rgba(90,200,255,.18), transparent 60%),
+        radial-gradient(150px 150px at 85% 35%, rgba(255,79,176,.16), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.80));
+    }
+    .qko{
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 950;
+      line-height:1.25;
+    }
+    .qfr{
+      margin: 0;
+      font-size: 13.5px;
+      color:#222;
+      line-height:1.35;
+    }
+    .mini{
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .actions{
+      display:flex;
+      gap:8px;
+      margin-top: 12px;
+    }
+    .btn-small{
+      flex:1;
+      padding: 10px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .done-overlay{
+      position:absolute; inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background: rgba(255,255,255,.55);
+      backdrop-filter: blur(2px);
+      font-weight: 1000;
+      letter-spacing:.5px;
+      color:#146b35;
+    }
+    .flip.is-done .done-overlay{ display:flex; }
+    .flip.is-done{ opacity:.65; }
+
+    /* Tap feedback */
+    .flip:active .face{
+      transform: translateY(1px);
+      box-shadow: 0 10px 22px rgba(0,0,0,.09);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="top">
+      <div>
+        <h1>AMIS² – Tarot Questions</h1>
+        <div class="sub" id="subTxt">Choisis une carte ✨ Lis la question 🔮 Reviens ✅</div>
+      </div>
+      <div class="badge" id="badge">0 / 0</div>
+    </div>
+    <div class="row">
+      <button class="btn-primary" id="shuffleBtn">Mélanger</button>
+      <button class="btn-ghost" id="resetBtn">Réinitialiser</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="deck" id="deck"></div>
+  </div>
+
+<script>
+  /**
+   * ✅ 질문만 여기서 관리하면 돼.
+   * ko: 한국어 / fr: 프랑스어
+   */
+  const QUESTIONS = [
+    { ko: "오늘 하루를 한 단어로 표현하면?", fr: "Si tu devais résumer ta journée en un seul mot ?" },
+    { ko: "요즘 가장 많이 하는 생각은?", fr: "Quelle pensée revient le plus souvent en ce moment ?" },
+    { ko: "프랑스(혹은 한국)에서 가장 좋아하는 순간은?", fr: "Ton moment préféré en France (ou en Corée) ?" },
+    { ko: "외국어로 말할 때 성격이 달라진다고 느껴?", fr: "Ta personnalité change-t-elle quand tu parles une langue étrangère ?" },
+    { ko: "돈 많고 친구 없음 vs 친구 많고 돈 없음", fr: "Beaucoup d’argent mais peu d’amis vs Beaucoup d’amis mais peu d’argent" },
+    { ko: "안정적인 직업 vs 도전적인 인생", fr: "Un travail stable vs Une vie pleine de défis" },
+    { ko: "요즘 나를 가장 설레게 하는 것", fr: "Qu’est-ce qui te fait le plus vibrer en ce moment ?" },
+  ];
+
+  // localStorage: 오늘 모임 동안만 쓰고, 리셋하면 초기화
+  const KEY_DONE = "amis2_tarot_done_v1";
+  const KEY_ORDER = "amis2_tarot_order_v1";
+
+  const getDone = () => new Set(JSON.parse(localStorage.getItem(KEY_DONE) || "[]"));
+  const setDone = (set) => localStorage.setItem(KEY_DONE, JSON.stringify([...set]));
+
+  function getOrder() {
+    const saved = JSON.parse(localStorage.getItem(KEY_ORDER) || "null");
+    if (Array.isArray(saved) && saved.length === QUESTIONS.length) return saved;
+    return [...Array(QUESTIONS.length).keys()];
+  }
+  function setOrder(arr){ localStorage.setItem(KEY_ORDER, JSON.stringify(arr)); }
+
+  let done = getDone();
+  let order = getOrder();
+
+  const deckEl = document.getElementById("deck");
+  const badgeEl = document.getElementById("badge");
+  const subEl = document.getElementById("subTxt");
+
+  function updateHeader(){
+    badgeEl.textContent = `${done.size} / ${QUESTIONS.length}`;
+    subEl.textContent = done.size === QUESTIONS.length
+      ? "Toutes les cartes ont été vues 🎉 (Tu peux réinitialiser ou mélanger.)"
+      : "Choisis une carte ✨ Lis la question 🔮 Reviens ✅";
+  }
+
+  function render(){
+    deckEl.innerHTML = "";
+    order.forEach((id, idx) => {
+      const q = QUESTIONS[id];
+
+      const wrap = document.createElement("div");
+      wrap.className = "flip" + (done.has(id) ? " is-done" : "");
+      wrap.dataset.id = String(id);
+
+      wrap.innerHTML = `
+        <div class="flip-inner">
+          <div class="face front">
+            <div class="sig">
+              <div class="logo">AMIS²</div>
+              <div class="spark">✦</div>
+            </div>
+            <div>
+              <div class="cardno">CARTE ${idx+1}</div>
+              <div class="hint">${done.has(id) ? "Déjà fait ✓" : "Tape pour révéler"}</div>
+            </div>
+            <div class="ribbon">
+              <div class="pill ${done.has(id) ? "done" : ""}">${done.has(id) ? "FAIT ✓" : "MYSTÈRE ?"}</div>
+              <div class="spark">🔮</div>
+            </div>
+            <div class="done-overlay">FAIT ✓</div>
+          </div>
+
+          <div class="face back">
+            <div>
+              <p class="qko">${escapeHtml(q.ko)}</p>
+              <p class="qfr">${escapeHtml(q.fr)}</p>
+              <div class="mini">Appuie sur “Fait” puis reviens.</div>
+            </div>
+            <div class="actions">
+              <button class="btn-small btn-primary js-done">Fait ✓</button>
+              <button class="btn-small btn-ghost js-back">Retour ↩︎</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // flip on tap (front)
+      wrap.addEventListener("click", (e) => {
+        const t = e.target;
+        // 버튼 클릭은 아래에서 처리 (중복 방지)
+        if (t.classList.contains("js-done") || t.classList.contains("js-back")) return;
+        wrap.classList.toggle("is-flipped");
+      });
+
+      // Done
+      wrap.querySelector(".js-done").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idNum = Number(wrap.dataset.id);
+        done.add(idNum);
+        setDone(done);
+        wrap.classList.remove("is-flipped");
+        wrap.classList.add("is-done");
+        // 프론트 힌트 업데이트
+        const hint = wrap.querySelector(".hint");
+        const pill = wrap.querySelector(".pill");
+        if (hint) hint.textContent = "Déjà fait ✓";
+        if (pill) { pill.textContent = "FAIT ✓"; pill.classList.add("done"); }
+        updateHeader();
+      });
+
+      // Back
+      wrap.querySelector(".js-back").addEventListener("click", (e) => {
+        e.stopPropagation();
+        wrap.classList.remove("is-flipped");
+      });
+
+      deckEl.appendChild(wrap);
+    });
+
+    updateHeader();
+  }
+
+  function shuffle(){
+    // Fisher-Yates
+    const arr = [...order];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    order = arr;
+    setOrder(order);
+    render();
+  }
+
+  document.getElementById("shuffleBtn").addEventListener("click", () => shuffle());
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (confirm("오늘 진행 상태를 초기화할까요?")) {
+      done = new Set();
+      setDone(done);
+      // 순서도 같이 초기화하고 싶으면 아래 2줄 주석 해제
+      // order = [...Array(QUESTIONS.length).keys()];
+      // setOrder(order);
+      render();
+    }
+  });
+
+  function escapeHtml(str){
+    return String(str)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  render();
+</script>
+</body>
+</html>
